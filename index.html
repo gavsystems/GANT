@@ -2639,14 +2639,14 @@ function slotSkeleton(sun){
   const odd = mod(w,2) === 1, half = Math.floor(w/2);
   const pick2 = (arr,off) => arr[mod(half+off, arr.length)];
   return { focus, slots: [
-    S(2,'ig',DOMAIN_FMT[focus],focus,'תחום השבוע', D.ig),
+    LI_ONLY.includes(focus) ? S(2,'ig','קרוסלה','brand','טיפים ומספרים', pick2(SERIES.igCarousel,1)) : S(2,'ig',DOMAIN_FMT[focus],focus,'תחום השבוע', D.ig),
     odd ? S(3,'ig','קרוסלה','brand','טיפים ומספרים', pick2(SERIES.igCarousel,3)) : S(3,'ig','רילס','brand','רילס אנשים ותרבות', pick2(SERIES.igReel,2)),
-    S(2,'tt','טיקטוק',focus,'תחום השבוע', D.tt),
+    LI_ONLY.includes(focus) ? S(2,'tt','טיקטוק','brand','סדרת טיקטוק', pick(SERIES.ttSeries,5,0)) : S(2,'tt','טיקטוק',focus,'תחום השבוע', D.tt),
     S(4,'tt','טיקטוק','brand','סדרת טיקטוק', pick(SERIES.ttSeries,5,4)),
     S(0,'li','פוסט',focus,'תחום השבוע', D.li),
     odd ? S(3,'li','פוסט','brand','מותג וגיוס טכנולוגי', pick2(SERIES.liThu,0)) : S(3,'li','קרוסלה (PDF)',focus,'תחום השבוע', D.lic),
     S(0,'fb','פוסט','hr','משרות', pick(SERIES.fbJobs,1,0)),
-    odd ? S(3,'fb','פוסט','brand','קהילה', pick2(SERIES.fbCommunity,4)) : S(3,'fb','פוסט',focus,'תחום השבוע', D.fb)
+    odd ? S(3,'fb','פוסט','brand','קהילה', pick2(SERIES.fbCommunity,4)) : (LI_ONLY.includes(focus) ? S(3,'fb','פוסט','brand','קהילה', pick2(SERIES.fbCommunity,2)) : S(3,'fb','פוסט',focus,'תחום השבוע', D.fb))
   ]};
 }
 
@@ -2729,6 +2729,8 @@ const MANUAL_INTERNAL = [
 ];
 // פעילויות שלא מציגים להן תזכורת היערכות
 const NO_PREP = [ { n:'ניוזלטר / אירועי החודש', d:'2026-12-01' } ];
+// תחומים שהתוכן שלהם מתפרסם רק בלינקדאין. באינסטגרם, בטיקטוק ובפייסבוק נכנס במקומם תוכן מותג ואנשים
+const LI_ONLY = ['qa'];
 const MANUAL_MOVE = [ { from:'2026-11-19', p:'tt', to:'2026-11-22' } ];
 function applyManual(sun, list){
   const sat = addDays(sun,6), dayOf = k => Math.round((parseIso(k) - sun)/864e5);
