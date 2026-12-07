@@ -2720,7 +2720,13 @@ const MANUAL_ADD = [
   { mid:'2026-11-19-ig-tip', date:'2026-11-19', replaces:'2026-11-18', p:'ig', f:'פוסט', dom:'hr', ser:'פורסם בפועל', pub:true, g:'גיוס',
     t:'טיפ של רכזת גיוס', h:'טיפ של רכזת גיוס', v:'תבנית “טיפ של רכזת גיוס”', c:'פורסם בפועל ביום חמישי, 19 בנובמבר.' },
   { mid:'2026-11-19-li-experts', date:'2026-11-19', replaces:'2026-11-18', p:'li', f:'פוסט', dom:'hr', ser:'פורסם בפועל', pub:true, g:'גיוס',
-    t:'לוחמים להייטק', h:'לוחמים להייטק', v:'כפי שפורסם', c:'פורסם בפועל ביום חמישי, 19 בנובמבר.' }
+    t:'לוחמים להייטק', h:'לוחמים להייטק', v:'כפי שפורסם', c:'פורסם בפועל ביום חמישי, 19 בנובמבר.' },
+  { mid:'2026-12-07-ig-trial', date:'2026-12-07', p:'ig', f:'רילס', dom:'hr', ser:'פורסם בפועל', pub:true, g:'גיוס',
+    t:'טרייל – התפקיד הבא שלכם', h:'התפקיד הבא שלכם', v:'רילס טרייל', c:'פורסם בפועל ביום שני, 7 בדצמבר (רילס טרייל).' },
+  { mid:'2026-12-07-tt-role', date:'2026-12-07', p:'tt', f:'טיקטוק', dom:'hr', ser:'פורסם בפועל', pub:true, g:'גיוס',
+    t:'התפקיד הבא שלכם', h:'התפקיד הבא שלכם', v:'כפי שפורסם', c:'פורסם בפועל ביום שני, 7 בדצמבר.' },
+  { mid:'2026-12-07-li-qa', date:'2026-12-07', p:'li', f:'פוסט', dom:'qa', ser:'פורסם בפועל', pub:true, g:'לידים',
+    t:'QA ואוטומציה', h:'QA ואוטומציה', v:'כפי שפורסם', c:'פורסם בפועל ביום שני, 7 בדצמבר.' }
 ];
 // רישומים ידניים בפנים הארגון (st: 0 לא התחיל, 1 בהיערכות, 2 בוצע)
 const MANUAL_INTERNAL = [
@@ -2731,7 +2737,7 @@ const MANUAL_INTERNAL = [
 const NO_PREP = [ { n:'ניוזלטר / אירועי החודש', d:'2026-12-01' } ];
 // תחומים שהתוכן שלהם מתפרסם רק בלינקדאין. באינסטגרם, בטיקטוק ובפייסבוק נכנס במקומם תוכן מותג ואנשים
 const LI_ONLY = ['qa'];
-const MANUAL_MOVE = [ { from:'2026-11-19', p:'tt', to:'2026-11-22' } ];
+const MANUAL_MOVE = [ { from:'2026-11-19', p:'tt', to:'2026-11-22' }, { from:'2026-12-06', p:'fb', to:'2026-12-08' } ];
 function applyManual(sun, list){
   const sat = addDays(sun,6), dayOf = k => Math.round((parseIso(k) - sun)/864e5);
   const inWeek = k => { const d = parseIso(k); return d >= sun && d <= sat; };
@@ -2744,7 +2750,7 @@ function applyManual(sun, list){
     if (src) res.push({ ...src, day:dayOf(m.to), manual:true, mid:'move-'+m.p+'-'+m.from, ser:(src.ser||'')+' · הועבר מ-'+dm(m.from) });
   }
   for (const a of MANUAL_ADD) if (inWeek(a.date)) res.push({ ...a, day:dayOf(a.date), manual:true });
-  return res.filter(it => !noPost(addDays(sun, it.day)));
+  return res.filter(it => (it.manual && it.pub) || !noPost(addDays(sun, it.day)));
 }
 
 function buildWeek(sun, aiSlots){
