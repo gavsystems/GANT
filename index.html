@@ -200,6 +200,46 @@ body.fullmode .gantt{grid-template-columns:118px repeat(7,minmax(230px,1fr));min
 [data-mode="year"] .weekonly,[data-mode="month"] .weekonly{display:none!important}
 [data-mode="week"] .yearonly,[data-mode="month"] .yearonly{display:none!important}
 [data-mode="week"] .monthonly,[data-mode="year"] .monthonly{display:none!important}
+[data-mode="budget"] .weekonly,[data-mode="budget"] .yearonly,[data-mode="budget"] .monthonly{display:none!important}
+[data-mode="week"] .budgetonly,[data-mode="month"] .budgetonly,[data-mode="year"] .budgetonly{display:none!important}
+.bud{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bud label{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.bud input{font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);direction:ltr;text-align:right;width:100%}
+.bud-rem{grid-column:1 / -1;font-size:13px;color:#1F9D60;font-weight:600}
+.bud-rem.neg{color:#E5484D}
+.bud-rem.none{color:var(--muted);font-weight:400}
+.bwrap{margin-top:12px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--surface)}
+.kpi small{color:var(--muted);font-size:12.5px;display:block}
+.kpi b{font-family:"Secular One",sans-serif;font-weight:400;font-size:28px;display:block;margin-top:2px}
+.kpi .pbar{height:8px;border-radius:99px;background:var(--surface2);margin:8px 0 4px;overflow:hidden}
+.kpi .pbar i{display:block;height:100%;background:var(--grad)}
+.kpi.neg b{color:#E5484D}
+.bpanel{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:14px}
+.bpanel h3{font-family:"Secular One",sans-serif;font-weight:400;font-size:18px;margin:0 0 12px}
+.mchart{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;height:180px}
+.mcol{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;min-width:0}
+.mbars{display:flex;gap:3px;align-items:flex-end;flex:1;width:100%;justify-content:center}
+.mbars i{width:40%;max-width:18px;border-radius:4px 4px 0 0;min-height:2px}
+.mbars i.b{background:color-mix(in srgb,var(--purple) 32%,transparent)}
+.mbars i.s{background:var(--mag)}
+.mcol small{font-size:11px;color:var(--muted)}
+.blegend{display:flex;gap:14px;font-size:12.5px;color:var(--muted);margin-top:8px}
+.blegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+.tscroll{overflow-x:auto}
+.btab{width:100%;border-collapse:collapse;font-size:13.5px}
+.btab th{text-align:start;color:var(--muted);font-weight:600;font-size:12.5px;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.btab td{padding:8px;border-bottom:1px solid var(--line)}
+.btab td.n{direction:ltr;text-align:right;white-space:nowrap}
+.btab tr[data-bk]{cursor:pointer}
+.btab tr[data-bk]:hover{background:var(--surface)}
+.btab .neg{color:#E5484D;font-weight:600}
+.bbar{height:6px;border-radius:99px;background:var(--surface2);overflow:hidden;min-width:60px}
+.bbar i{display:block;height:100%;background:var(--purple)}
+.bbar i.over{background:#E5484D}
+.bempty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px;margin-top:12px}
+@media (max-width:820px){ .kpis{grid-template-columns:1fr 1fr} .kpi b{font-size:22px} .mchart{height:140px;gap:4px} .bud{grid-template-columns:1fr 1fr} }
 .mwrap{margin-top:12px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
 .mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .mh{padding:8px 10px;font-size:13px;font-weight:600;border-bottom:1px solid var(--line);background:var(--surface2)}
@@ -284,7 +324,7 @@ button.mev{cursor:pointer}
       <div class="sub" id="weekSub"></div>
     </div>
     <div class="nav">
-      <div class="seg big" id="modeSeg" aria-label="תצוגה"><button data-mode="week" aria-pressed="true">שבוע</button><button data-mode="month" aria-pressed="false">חודש</button><button data-mode="year" aria-pressed="false">שנה</button></div>
+      <div class="seg big" id="modeSeg" aria-label="תצוגה"><button data-mode="week" aria-pressed="true">שבוע</button><button data-mode="month" aria-pressed="false">חודש</button><button data-mode="year" aria-pressed="false">שנה</button><button data-mode="budget" aria-pressed="false">תקציב</button></div>
       <button class="btn" id="prevW" aria-label="שבוע קודם"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>שבוע קודם</button>
       <button class="btn" id="thisW">השבוע</button>
       <button class="btn" id="nextW" aria-label="שבוע הבא">שבוע הבא<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -318,6 +358,7 @@ button.mev{cursor:pointer}
   <div class="list weekonly" id="list"></div>
   <div class="ywrap yearonly"><div class="ygrid" id="yearGrid"></div></div>
   <div class="mwrap monthonly"><div class="mgrid" id="monthGrid"></div></div>
+  <div class="bwrap budgetonly" id="budgetView"></div>
   <div class="ylegend yearonly" id="yLegend"></div>
 
   <div class="side">
@@ -2961,6 +3002,18 @@ function render(){
     renderUpcoming();
     return;
   }
+  if (state.mode === 'budget'){
+    const y = state.year, cur = new Date().getFullYear() === y;
+    document.getElementById('weekTitle').textContent = 'תקציב '+y;
+    const r = renderBudget();
+    document.getElementById('weekSub').innerHTML = r.n ? r.n+' פריטים עם תקציב · הוצאה '+NIS(r.ts)+' מתוך '+NIS(r.tb) : 'עוד לא הוזן תקציב לשנה הזו';
+    document.getElementById('thisW').disabled = cur;
+    document.getElementById('thisW').textContent = 'השנה';
+    document.getElementById('prevW').lastChild.textContent = 'שנה קודמת';
+    document.getElementById('nextW').firstChild.textContent = 'שנה הבאה';
+    renderUpcoming();
+    return;
+  }
   if (state.mode === 'year'){
     const y = state.year, cur = new Date().getFullYear() === y;
     document.getElementById('weekTitle').textContent = 'שנת '+y;
@@ -3029,6 +3082,7 @@ function openItem(id){
   b += '<h4>ויז׳ואל</h4><div>'+esc(it.v)+'</div>';
   if (it.i) b += '<h4>הרעיון</h4><div>'+esc(it.i)+'</div>';
   b += '<h4>הטון ב'+PLATFORMS[it.p].name+'</h4><div class="note">'+esc(PLATFORMS[it.p].tone)+'</div>';
+  b += budgetBlock('w|'+key+'|'+id, { t:it.t, d:iso(dt), cat:'רשתות', sub:PLATFORMS[it.p].name, wk:key, id });
   b += '<h4>סטטוס</h4><div class="status" id="stBtns">'+STATUS.map((s,i)=>'<button data-st="'+i+'" aria-pressed="'+(i===st)+'">'+s+'</button>').join('')+'</div>';
   if (state.sample && it.ev !== 'solemn'){
     b += '<h4>רוצים גרסה אחרת?</h4><div class="note">Claude כותב גרסה נוספת בזווית אחרת, לפי כללי המותג והרשת.</div>'
@@ -3373,6 +3427,7 @@ function openInternal(id){
   if (br) b += '<h4>מה זה נותן לרשתות</h4><div>'+br.map(x => '• '+esc(PLATFORMS[x.p].name+' | '+x.f+': '+x.t)+(x.off?' ('+x.off+' ימים אחרי ההתחלה)':'')).join('<br>')+'</div><div class="note">הפריטים נכנסים לבד לגאנט השבועי, עם מלל מלא.</div>';
   else if (it.shared) b += '<h4>ברשתות</h4><div class="note">המועד הזה כבר מופיע בגאנט השבועי עם מלל לרשתות.</div>';
   else if (it.social === false) b += '<h4>ברשתות</h4><div class="note">מועד פנימי בלבד – לא מפרסמים עליו ברשתות.</div>';
+  b += budgetBlock('i|'+it.id, { t:it.label || it.n, d:iso(it.s), cat:'פנים הארגון', sub:it.a, iid:it.id });
   b += '<h4>סטטוס</h4><div class="status" id="iStBtns">'+INT_STATUS.map((s,i)=>'<button data-ist="'+i+'" aria-pressed="'+(i===st)+'">'+s+'</button>').join('')+'</div>';
   b += '<div class="row"><button class="btn" data-week="'+iso(sundayOf(it.s))+'">לשבוע של האירוע</button></div>';
   document.getElementById('dBody').innerHTML = b;
@@ -3396,6 +3451,68 @@ async function loadYearStatus(y){
 document.getElementById('yLegend').innerHTML = AREA_ORDER.map(a => '<span><i style="background:'+AREAS[a].c+'"></i>'+a+'</span>').join('')
   + '<span><i style="background:repeating-linear-gradient(-45deg,#7547DF88 0 3px,transparent 3px 6px)"></i>זמן היערכות</span>'
   + '<span><i style="background:#E5484D;width:8px;height:8px;border-radius:50%"></i>קריטית</span><span><i style="background:#E8913A;width:8px;height:8px;border-radius:50%"></i>גבוהה</span><span><i style="background:#C9A227;width:8px;height:8px;border-radius:50%"></i>בינונית</span>';
+
+/* ===== תקציב ===== */
+const NIS = n => '₪' + Math.round(n || 0).toLocaleString('he-IL');
+state.budget = {};
+async function loadBudget(){
+  if (state.db){ try { const s = await state.db.doc('budget/all').get(); if (s.exists) state.budget = { ...(s.data() || {}) }; } catch(e){} }
+  else { try { const s = localStorage.getItem('gav-budget'); if (s) state.budget = JSON.parse(s) || {}; } catch(e){} }
+}
+let budSaving = Promise.resolve();
+function saveBudget(){
+  const snap = JSON.parse(JSON.stringify(state.budget));
+  budSaving = budSaving.then(async () => {
+    if (state.db){ try { await state.db.doc('budget/all').set(snap); } catch(e){ toast('התקציב נשמר רק אצלך כרגע'); } }
+    else { try { localStorage.setItem('gav-budget', JSON.stringify(snap)); } catch(e){} }
+  });
+}
+const remText = r => (r.b != null || r.s != null) ? (((r.b||0) - (r.s||0)) < 0 ? 'חריגה של ' + NIS((r.s||0) - (r.b||0)) : 'נשאר ' + NIS((r.b||0) - (r.s||0))) : 'עוד לא הוזן תקציב';
+const remCls = r => 'bud-rem' + ((r.b == null && r.s == null) ? ' none' : ((r.b||0) - (r.s||0) < 0 ? ' neg' : ''));
+function budgetBlock(key, meta){
+  const r = state.budget[key] || {};
+  return '<h4>תקציב</h4><div class="bud" data-bkey="'+esc(key)+'" data-meta="'+esc(JSON.stringify(meta))+'">'
+    + '<label>תקציב מתוכנן (₪)<input type="number" inputmode="decimal" min="0" step="any" data-bf="b" value="'+(r.b ?? '')+'"></label>'
+    + '<label>הוצאה בפועל (₪)<input type="number" inputmode="decimal" min="0" step="any" data-bf="s" value="'+(r.s ?? '')+'"></label>'
+    + '<div class="'+remCls(r)+'">'+remText(r)+'</div></div>';
+}
+document.addEventListener('change', e => {
+  const inp = e.target.closest('[data-bf]'); if (!inp) return;
+  const box = inp.closest('.bud'), key = box.dataset.bkey, meta = JSON.parse(box.dataset.meta);
+  const v = inp.value === '' ? null : Math.max(0, Number(inp.value));
+  const r = { ...(state.budget[key] || {}), ...meta };
+  if (v === null || isNaN(v)) delete r[inp.dataset.bf]; else r[inp.dataset.bf] = v;
+  if (r.b == null && r.s == null) delete state.budget[key]; else state.budget[key] = r;
+  const el = box.querySelector('.bud-rem'); el.className = remCls(r); el.textContent = remText(r);
+  saveBudget();
+  if (state.mode === 'budget') render();
+});
+function renderBudget(){
+  const y = state.year, el = document.getElementById('budgetView');
+  const recs = Object.entries(state.budget).map(([k,r]) => ({ k, ...r })).filter(r => r.d && r.d.slice(0,4) === String(y) && (state.scope === 'all' || (state.scope === 'int') === (r.cat === 'פנים הארגון')));
+  if (!recs.length){ el.innerHTML = '<div class="bempty">עוד לא הוזן תקציב ל-'+y+'. פותחים פריט בגאנט (פרסום או פעילות פנימית), ממלאים בו תקציב מתוכנן והוצאה בפועל, והם מופיעים כאן.</div>'; return { tb:0, ts:0, n:0 }; }
+  const tb = recs.reduce((a,r) => a + (r.b||0), 0), ts = recs.reduce((a,r) => a + (r.s||0), 0), rem = tb - ts, pct = tb ? Math.round(ts/tb*100) : 0;
+  const over = recs.filter(r => (r.s||0) > (r.b||0)).length;
+  let h = '<div class="kpis">'
+    + '<div class="kpi"><small>תקציב מתוכנן</small><b dir="ltr">'+NIS(tb)+'</b><small>'+recs.length+' פריטים</small></div>'
+    + '<div class="kpi"><small>הוצאה בפועל</small><b dir="ltr">'+NIS(ts)+'</b><div class="pbar"><i style="width:'+Math.min(100,pct)+'%"></i></div><small>'+pct+'% מהתקציב</small></div>'
+    + '<div class="kpi'+(rem<0?' neg':'')+'"><small>'+(rem<0?'חריגה':'יתרה')+'</small><b dir="ltr">'+NIS(Math.abs(rem))+'</b></div>'
+    + '<div class="kpi'+(over?' neg':'')+'"><small>פריטים בחריגה</small><b>'+over+'</b></div></div>';
+  const mb = Array(12).fill(0), ms = Array(12).fill(0);
+  recs.forEach(r => { const m = Number(r.d.slice(5,7)) - 1; mb[m] += r.b||0; ms[m] += r.s||0; });
+  const mx = Math.max(1, ...mb, ...ms);
+  h += '<div class="bpanel"><h3>לפי חודש</h3><div class="mchart">' + mb.map((b,i) => '<div class="mcol" title="'+MONTHS[i].slice(1)+': תקציב '+NIS(b)+', הוצאה '+NIS(ms[i])+'"><div class="mbars"><i class="b" style="height:'+(b/mx*100)+'%"></i><i class="s" style="height:'+(ms[i]/mx*100)+'%"></i></div><small>'+MONTHS[i].slice(1,4)+'׳</small></div>').join('') + '</div><div class="blegend"><span><i style="background:color-mix(in srgb,var(--purple) 32%,transparent)"></i>תקציב</span><span><i style="background:var(--mag)"></i>הוצאה</span></div></div>';
+  const g = {};
+  recs.forEach(r => { const k = r.cat + ' · ' + r.sub; g[k] = g[k] || { b:0, s:0, n:0 }; g[k].b += r.b||0; g[k].s += r.s||0; g[k].n++; });
+  h += '<div class="bpanel"><h3>לפי תחום</h3><div class="tscroll"><table class="btab"><thead><tr><th>תחום</th><th>תקציב</th><th>הוצאה</th><th>יתרה</th><th>ניצול</th></tr></thead><tbody>'
+    + Object.entries(g).sort((a,b) => b[1].b - a[1].b).map(([k,v]) => { const rr = v.b - v.s, p = v.b ? v.s/v.b*100 : (v.s ? 100 : 0); return '<tr><td>'+esc(k)+' <small class="note">('+v.n+')</small></td><td class="n">'+NIS(v.b)+'</td><td class="n">'+NIS(v.s)+'</td><td class="n'+(rr<0?' neg':'')+'">'+(rr<0?'−':'')+NIS(Math.abs(rr))+'</td><td><div class="bbar"><i class="'+(p>100?'over':'')+'" style="width:'+Math.min(100,p)+'%"></i></div></td></tr>'; }).join('')
+    + '</tbody></table></div></div>';
+  h += '<div class="bpanel"><h3>כל הפריטים</h3><div class="tscroll"><table class="btab"><thead><tr><th>תאריך</th><th>פריט</th><th>תחום</th><th>תקציב</th><th>הוצאה</th><th>יתרה</th></tr></thead><tbody>'
+    + recs.sort((a,b) => a.d.localeCompare(b.d)).map(r => { const rm = (r.b||0) - (r.s||0); return '<tr data-bk="'+esc(r.k)+'"><td class="n">'+fmtD(parseIso(r.d))+'</td><td>'+esc(r.t)+'</td><td>'+esc(r.sub)+'</td><td class="n">'+(r.b != null ? NIS(r.b) : '—')+'</td><td class="n">'+(r.s != null ? NIS(r.s) : '—')+'</td><td class="n'+(rm<0?' neg':'')+'">'+(rm<0?'−':'')+NIS(Math.abs(rm))+'</td></tr>'; }).join('')
+    + '</tbody></table></div></div>';
+  el.innerHTML = h;
+  return { tb, ts, n: recs.length };
+}
 
 /* ===== תצוגה חודשית ===== */
 function renderMonth(){
@@ -3436,12 +3553,13 @@ function renderMonth(){
 
 /* ===== אירועים ===== */
 document.addEventListener('click', e => {
+  const bk = e.target.closest('[data-bk]'); if (bk){ const r = state.budget[bk.dataset.bk]; if (!r) return; if (r.iid){ internalForYear(Number(r.d.slice(0,4))); openInternal(r.iid); } else { const ai = state.ai[r.wk]; state.week = buildWeek(parseIso(r.wk), ai ? ai.slots : null); openItem(r.id); } return; }
   const mp = e.target.closest('[data-mid]'); if (mp){ state.week = state.monthWeeks[mp.dataset.wk]; openItem(mp.dataset.mid); return; }
   const c = e.target.closest('.card'); if (c){ openItem(c.dataset.id); return; }
   const ib = e.target.closest('[data-int]'); if (ib){ openInternal(ib.dataset.int); return; }
   const ist = e.target.closest('#iStBtns [data-ist]'); if (ist && state.open && state.open.int){ setIntStatus(state.open.int, Number(ist.dataset.ist)); return; }
   const wk = e.target.closest('[data-week]'); if (wk){ if (document.getElementById('drawer').classList.contains('on')) closeDrawer(); goWeek(parseIso(wk.dataset.week)); window.scrollTo({top:0}); return; }
-  const md = e.target.closest('#modeSeg [data-mode]'); if (md){ state.mode = md.dataset.mode; if (state.mode==='month'){ const mm = addDays(state.sun,3); state.month = new Date(mm.getFullYear(), mm.getMonth(), 1); } if (state.mode==='year'){ state._yScrolled = false; state.year = state.sun.getFullYear(); loadYearStatus(state.year).then(render); } render(); return; }
+  const md = e.target.closest('#modeSeg [data-mode]'); if (md){ state.mode = md.dataset.mode; if (state.mode==='month'){ const mm = addDays(state.sun,3); state.month = new Date(mm.getFullYear(), mm.getMonth(), 1); } if (state.mode==='budget'){ state.year = state.sun.getFullYear(); } if (state.mode==='year'){ state._yScrolled = false; state.year = state.sun.getFullYear(); loadYearStatus(state.year).then(render); } render(); return; }
   const sc = e.target.closest('#scopeSeg [data-scope]'); if (sc){ state.scope = sc.dataset.scope; render(); return; }
   const pc = e.target.closest('[data-p]'); if (pc){ const k = pc.dataset.p; state.platforms.has(k) ? state.platforms.delete(k) : state.platforms.add(k); if (!state.platforms.size) state.platforms.add(k); render(); return; }
   const fc = e.target.closest('[data-f]'); if (fc){ const k = fc.dataset.f; state.formats.has(k) ? state.formats.delete(k) : state.formats.add(k); if (!state.formats.size) state.formats.add(k); render(); return; }
@@ -3457,9 +3575,9 @@ document.addEventListener('click', e => {
 });
 const yearGo = y => { state.year = y; render(); loadYearStatus(y).then(render); };
 const monthGo = d => { const t = new Date(); state.month = d === 0 ? new Date(t.getFullYear(), t.getMonth(), 1) : new Date(state.month.getFullYear(), state.month.getMonth()+d, 1); render(); loadYearStatus(state.month.getFullYear()).then(render); };
-document.getElementById('prevW').onclick = () => state.mode==='year' ? yearGo(state.year-1) : state.mode==='month' ? monthGo(-1) : goWeek(addDays(state.sun,-7));
-document.getElementById('nextW').onclick = () => state.mode==='year' ? yearGo(state.year+1) : state.mode==='month' ? monthGo(1) : goWeek(addDays(state.sun,7));
-document.getElementById('thisW').onclick = () => state.mode==='year' ? yearGo(new Date().getFullYear()) : state.mode==='month' ? monthGo(0) : goWeek(sundayOf(new Date()));
+document.getElementById('prevW').onclick = () => (state.mode==='year' || state.mode==='budget') ? yearGo(state.year-1) : state.mode==='month' ? monthGo(-1) : goWeek(addDays(state.sun,-7));
+document.getElementById('nextW').onclick = () => (state.mode==='year' || state.mode==='budget') ? yearGo(state.year+1) : state.mode==='month' ? monthGo(1) : goWeek(addDays(state.sun,7));
+document.getElementById('thisW').onclick = () => (state.mode==='year' || state.mode==='budget') ? yearGo(new Date().getFullYear()) : state.mode==='month' ? monthGo(0) : goWeek(sundayOf(new Date()));
 document.getElementById('priSel').onchange = e => { state.pri = e.target.value; render(); };
 
 document.getElementById('priSel').innerHTML = '<option value="">כל העדיפויות</option>' + Object.keys(LEAD).map(p=>'<option value="'+p+'">'+p+'</option>').join('');
@@ -3487,11 +3605,12 @@ setInterval(() => { const s = sundayOf(new Date()); if (iso(s) !== lastSun){ con
 /* ===== הפעלה ===== */
 goWeek(state.sun);
 (async () => {
-  if (!window.claude || !window.claude.use){ document.getElementById('csvBtn').hidden = false; return; }
+  if (!window.claude || !window.claude.use){ document.getElementById('csvBtn').hidden = false; loadBudget().then(() => { if (state.mode === 'budget') render(); }); return; }
   const [db, sample, downloads] = await Promise.all([ claude.use('db'), claude.use('sample'), claude.use('downloads') ]);
   state.db = db; state.sample = sample; state.downloads = downloads;
   document.getElementById('genBtn').hidden = !sample;
   document.getElementById('csvBtn').hidden = !downloads;
+  await loadBudget();
   if (db) await goWeek(state.sun);
 })();
 
