@@ -2799,7 +2799,12 @@ const MANUAL_ADD = [
   { mid:'2026-12-07-tt-role', date:'2026-12-07', p:'tt', f:'טיקטוק', dom:'hr', ser:'פורסם בפועל', pub:true, g:'גיוס',
     t:'התפקיד הבא שלכם', h:'התפקיד הבא שלכם', v:'כפי שפורסם', c:'פורסם בפועל ביום שני, 7 בדצמבר.' },
   { mid:'2026-12-07-li-qa', date:'2026-12-07', p:'li', f:'פוסט', dom:'qa', ser:'פורסם בפועל', pub:true, g:'לידים',
-    t:'QA ואוטומציה', h:'QA ואוטומציה', v:'כפי שפורסם', c:'פורסם בפועל ביום שני, 7 בדצמבר.' }
+    t:'QA ואוטומציה', h:'QA ואוטומציה', v:'כפי שפורסם', c:'פורסם בפועל ביום שני, 7 בדצמבר.' },
+  { mid:'2026-12-09-li-boston', date:'2026-12-09', p:'li', f:'פוסט', dom:'brand', ser:'תוספת ידנית', g:'שייכות',
+    t:'הרמת כוסית בבוסטון', h:'יש רגעים שבהם עוצרים הכל, מרימים כוסית ונזכרים בשביל מה אנחנו פה.',
+    v:'קרוסלת 3–5 תמונות אמיתיות מהרמת הכוסית, באישור המצולמים. תמונת פתיחה: כל הצוות מרים כוסות.',
+    c:'יש רגעים שבהם עוצרים הכל,\nמרימים כוסית\nונזכרים בשביל מה אנחנו פה.\n\nהשבוע נפגשנו בבוסטון להרמת כוסית לכבוד חנוכה 🕎\n[משפט או שניים על המפגש: מי הגיע, מה היה, רגע אחד שבלט]\n\nבחג של אור, זה בדיוק הזמן להגיד תודה לאנשים שמביאים את האור לעבודה שלנו כל יום:\nלנציגות ולנציגים,\nלמפתחים ולבודקים,\nלמנהלות ולמנהלים.\n\nכי הכוח האמיתי שלנו הוא האנשים.\n\nחג אורים שמח מכל המשפחה של גב מערכות 💙\n\nגב מערכות | GAV SYSTEMS – יש לכם גב\n#חנוכה #הרמתכוסית #גבמערכות #GAVSYSTEMS',
+    en:'Some moments call for stopping everything,\nraising a glass\nand remembering why we are here.\n\nThis week we gathered in Boston for a Hanukkah toast 🕎\n[One or two sentences about the event]\n\nIn the festival of lights, it is the perfect time to thank the people who bring light to our work every day – our service teams, developers, QA engineers and managers.\n\nOur people are our real strength.\n\nHappy Hanukkah from the whole GAV SYSTEMS family 💙\n\nGAV SYSTEMS | We’ve got your back\n#Hanukkah #TeamCulture #GAVSYSTEMS' }
 ];
 // רישומים ידניים בפנים הארגון (st: 0 לא התחיל, 1 בהיערכות, 2 בוצע)
 const MANUAL_INTERNAL = [
@@ -2810,7 +2815,7 @@ const MANUAL_INTERNAL = [
 const NO_PREP = [ { n:'ניוזלטר / אירועי החודש', d:'2026-12-01' } ];
 // תחומים שהתוכן שלהם מתפרסם רק בלינקדאין. באינסטגרם, בטיקטוק ובפייסבוק נכנס במקומם תוכן מותג ואנשים
 const LI_ONLY = ['qa'];
-const MANUAL_MOVE = [ { from:'2026-11-19', p:'tt', to:'2026-11-22' }, { from:'2026-12-06', p:'fb', to:'2026-12-08' } ];
+const MANUAL_MOVE = [ { from:'2026-11-19', p:'tt', to:'2026-11-22' }, { from:'2026-12-06', p:'fb', to:'2026-12-09' } ];
 function applyManual(sun, list){
   const sat = addDays(sun,6), dayOf = k => Math.round((parseIso(k) - sun)/864e5);
   const inWeek = k => { const d = parseIso(k); return d >= sun && d <= sat; };
@@ -2840,7 +2845,7 @@ function buildWeek(sun, aiSlots){
   const items = [];
   for (const p of Object.keys(PLATFORMS)){
     const cand = applyManual(sun, [...base, ...out, ...br]).filter(i => i.p === p).sort((a,b) => rank(a)-rank(b) || fmtRank(a)-fmtRank(b) || a.day-b.day);
-    items.push(...cand.slice(0, 1));
+    const man = cand.filter(i => i.manual); items.push(...(man.length ? man : cand.slice(0, 1)));
   }
   const src = aiSlots ? 'ai' : 'base';
   items.forEach((it,i) => { if (it.manual){ it.id = 'm-'+it.mid; return; } if (it.br){ it.id = 'br-'+it.p+'-'+it.day+'-'+slug(it.t); return; } it.id = (it.ev ? 'ev' : src) + '-' + it.p + '-' + it.day + '-' + (it.ev ? i : slots.findIndex(s=>s.day===it.day&&s.p===it.p&&s.f===it.f)); });
