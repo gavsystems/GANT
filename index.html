@@ -202,6 +202,8 @@ body.fullmode .gantt{grid-template-columns:118px repeat(7,minmax(230px,1fr));min
 [data-mode="week"] .monthonly,[data-mode="year"] .monthonly{display:none!important}
 [data-mode="budget"] .weekonly,[data-mode="budget"] .yearonly,[data-mode="budget"] .monthonly{display:none!important}
 [data-mode="week"] .budgetonly,[data-mode="month"] .budgetonly,[data-mode="year"] .budgetonly{display:none!important}
+.mv{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mv input{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:38px}
 .bud{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .bud label{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
 .bud input{font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);direction:ltr;text-align:right;width:100%}
@@ -2825,6 +2827,7 @@ const MANUAL_INTERNAL = [
 const NO_PREP = [ { n:'ניוזלטר / אירועי החודש', d:'2026-12-01' } ];
 // תחומים שהתוכן שלהם מתפרסם רק בלינקדאין. באינסטגרם, בטיקטוק ובפייסבוק נכנס במקומם תוכן מותג ואנשים
 const LI_ONLY = ['qa'];
+let _blockedP = new Set();
 const MANUAL_MOVE = [ { from:'2026-11-19', p:'tt', to:'2026-11-22' } ];
 function applyManual(sun, list){
   const sat = addDays(sun,6), dayOf = k => Math.round((parseIso(k) - sun)/864e5);
@@ -2838,7 +2841,17 @@ function applyManual(sun, list){
     if (src) res.push({ ...src, day:dayOf(m.to), manual:true, mid:'move-'+m.p+'-'+m.from, ser:(src.ser||'')+' · הועבר מ-'+dm(m.from) });
   }
   for (const a of MANUAL_ADD) if (inWeek(a.date)) res.push({ ...a, day:dayOf(a.date), manual:true });
-  return res.filter(it => (it.manual && it.pub) || !noPost(addDays(sun, it.day)));
+  // העברות שנעשו ישירות בגאנט
+  _blockedP = new Set();
+  for (const m of (state.moves || [])){
+    if (inWeek(m.from)){
+      const before = res.length;
+      res = res.filter(it => it.um || !(it.p === m.p && it.t === m.t && iso(addDays(sun, it.day)) === m.from));
+      if (res.length < before && !inWeek(m.to)) _blockedP.add(m.p);
+    }
+    if (inWeek(m.to)) res.push({ ...m.item, day:dayOf(m.to), manual:true, um:true, mid:'u-'+m.uid, ser:(m.item.ser || '')+' · הועבר מ-'+dm(m.from) });
+  }
+  return res.filter(it => (it.manual && (it.pub || it.um)) || !noPost(addDays(sun, it.day)));
 }
 
 function buildWeek(sun, aiSlots){
@@ -2855,7 +2868,7 @@ function buildWeek(sun, aiSlots){
   const items = [];
   for (const p of Object.keys(PLATFORMS)){
     const cand = applyManual(sun, [...base, ...out, ...br]).filter(i => i.p === p).sort((a,b) => rank(a)-rank(b) || fmtRank(a)-fmtRank(b) || a.day-b.day);
-    const man = cand.filter(i => i.manual); items.push(...(man.length ? man : cand.slice(0, 1)));
+    const man = cand.filter(i => i.manual); items.push(...(man.length ? man : (_blockedP.has(p) ? [] : cand.slice(0, 1))));
   }
   const src = aiSlots ? 'ai' : 'base';
   items.forEach((it,i) => { if (it.manual){ it.id = 'm-'+it.mid; return; } if (it.br){ it.id = 'br-'+it.p+'-'+it.day+'-'+slug(it.t); return; } it.id = (it.ev ? 'ev' : src) + '-' + it.p + '-' + it.day + '-' + (it.ev ? i : slots.findIndex(s=>s.day===it.day&&s.p===it.p&&s.f===it.f)); });
@@ -3087,7 +3100,7 @@ function openItem(id){
   const all = [it.h,it.c,it.s,it.en,it.t].join(' ');
   const capTitle = it.f==='סטורי' ? 'הטקסט לסטורי' : (it.p==='li' ? 'הפוסט בעברית' : (isVideo(it.f) ? 'קפשן' : 'המלל לפרסום'));
   const sTitle = fmtKey(it.f)==='קרוסלה' ? 'הטקסט בשקפים' : 'תסריט';
-  let b = '';
+  let b = '<h4 style="margin-top:12px">תאריך פרסום</h4><div class="mv"><input type="date" id="mvDate" value="'+iso(dt)+'" aria-label="תאריך חדש"><button class="btn primary" data-act="mvGo">העברה</button><button class="mini" data-act="mvPrev">יום קודם</button><button class="mini" data-act="mvNext">יום אחרי</button>'+(it.um ? '<button class="mini" data-act="mvReset">חזרה לתאריך המקורי</button>' : '')+'</div>';
   if (it.evNote) b += '<div class="flag'+(it.ev==='solemn'?' solemn':'')+'">'+esc(it.evNote)+'</div>';
   if (/\[/.test(all)) b += '<div class="flag">יש בפריט הזה פרט בסוגריים מרובעים שצריך להשלים לפני פרסום.</div>';
   b += section(isVideo(it.f) ? 'טקסט על המסך בפתיחה' : 'טקסט על הוויז׳ואל', it.h, 'h');
@@ -3467,6 +3480,42 @@ document.getElementById('yLegend').innerHTML = AREA_ORDER.map(a => '<span><i sty
   + '<span><i style="background:repeating-linear-gradient(-45deg,#7547DF88 0 3px,transparent 3px 6px)"></i>זמן היערכות</span>'
   + '<span><i style="background:#E5484D;width:8px;height:8px;border-radius:50%"></i>קריטית</span><span><i style="background:#E8913A;width:8px;height:8px;border-radius:50%"></i>גבוהה</span><span><i style="background:#C9A227;width:8px;height:8px;border-radius:50%"></i>בינונית</span>';
 
+/* ===== העברת תאריך ידנית ===== */
+state.moves = [];
+async function loadMoves(){
+  if (state.db){ try { const s = await state.db.doc('moves/all').get(); if (s.exists) state.moves = (s.data() || {}).list || []; } catch(e){} }
+  else { try { const s = localStorage.getItem('gav-moves'); if (s) state.moves = JSON.parse(s) || []; } catch(e){} }
+}
+let movSaving = Promise.resolve();
+function saveMoves(){
+  const snap = JSON.parse(JSON.stringify(state.moves));
+  movSaving = movSaving.then(async () => {
+    if (state.db){ try { await state.db.doc('moves/all').set({ list: snap }); } catch(e){ toast('ההעברה נשמרה רק אצלך כרגע'); } }
+    else { try { localStorage.setItem('gav-moves', JSON.stringify(snap)); } catch(e){} }
+  });
+}
+function moveItem(it, to){
+  if (!it || !to || !/^\d{4}-\d{2}-\d{2}$/.test(to)) return;
+  const from = iso(addDays(state.week.sun, it.day));
+  if (to === from) return;
+  if (it.um){
+    const r = state.moves.find(m => 'u-'+m.uid === it.mid);
+    if (r){ if (r.from === to) state.moves = state.moves.filter(m => m !== r); else r.to = to; }
+  } else {
+    const { id, day, manual, mid, um, ...item } = it;
+    state.moves.push({ uid: Date.now().toString(36) + Math.random().toString(36).slice(2,5), from, p: it.p, t: it.t, to, item });
+  }
+  saveMoves(); closeDrawer();
+  const d = parseIso(to), same = iso(sundayOf(d)) === iso(state.week.sun);
+  toast('הועבר ל'+DAYS[d.getDay()]+', '+dateLabel(d)+(same ? '' : ' (בשבוע אחר)'));
+  render();
+}
+function resetMove(it){
+  if (!it || !it.um) return;
+  state.moves = state.moves.filter(m => 'u-'+m.uid !== it.mid);
+  saveMoves(); closeDrawer(); toast('הוחזר לתאריך המקורי'); render();
+}
+
 /* ===== תקציב ===== */
 const NIS = n => '₪' + Math.round(n || 0).toLocaleString('he-IL');
 state.budget = {};
@@ -3585,6 +3634,9 @@ document.addEventListener('click', e => {
   const a = e.target.closest('[data-act]');
   if (a && state.open){
     if (a.dataset.act === 'draft') writeDraft();
+    if (a.dataset.act === 'mvGo') moveItem(state.open, document.getElementById('mvDate').value);
+    if (a.dataset.act === 'mvNext' || a.dataset.act === 'mvPrev'){ const cur = parseIso(document.getElementById('mvDate').value || iso(addDays(state.week.sun, state.open.day))); moveItem(state.open, iso(addDays(cur, a.dataset.act === 'mvNext' ? 1 : -1))); }
+    if (a.dataset.act === 'mvReset') resetMove(state.open);
     if (a.dataset.act === 'copyDraft') copyText(document.getElementById('draftOut').textContent);
   }
 });
@@ -3620,12 +3672,12 @@ setInterval(() => { const s = sundayOf(new Date()); if (iso(s) !== lastSun){ con
 /* ===== הפעלה ===== */
 goWeek(state.sun);
 (async () => {
-  if (!window.claude || !window.claude.use){ document.getElementById('csvBtn').hidden = false; loadBudget().then(() => { if (state.mode === 'budget') render(); }); return; }
+  if (!window.claude || !window.claude.use){ document.getElementById('csvBtn').hidden = false; Promise.all([loadBudget(), loadMoves()]).then(() => render()); return; }
   const [db, sample, downloads] = await Promise.all([ claude.use('db'), claude.use('sample'), claude.use('downloads') ]);
   state.db = db; state.sample = sample; state.downloads = downloads;
   document.getElementById('genBtn').hidden = !sample;
   document.getElementById('csvBtn').hidden = !downloads;
-  await loadBudget();
+  await loadBudget(); await loadMoves();
   if (db) await goWeek(state.sun);
 })();
 
