@@ -2855,12 +2855,16 @@ const MANUAL_INTERNAL = [
 ];
 // פעילויות שלא מציגים להן תזכורת היערכות
 const NO_PREP = [ { n:'ניוזלטר / אירועי החודש', d:'2026-12-01' } ];
+// פעילויות פנימיות שהוסרו לגמרי מהגאנט
+const INT_REMOVE = [ { n:'ניוזלטר / אירועי החודש', d:'2027-01-01' } ];
 // תחומים שהתוכן שלהם מתפרסם רק בלינקדאין. באינסטגרם, בטיקטוק ובפייסבוק נכנס במקומם תוכן מותג ואנשים
 const LI_ONLY = ['qa'];
 // ימים שבוטל בהם כל התוכן שתוכנן (נשאר רק מה שסומן keep)
 const CANCEL_DATES = ['2026-12-13','2026-12-15','2026-12-16'];
 let _blockedP = new Set();
-const MANUAL_MOVE = [ { from:'2026-11-19', p:'tt', to:'2026-11-22' } ];
+const MANUAL_MOVE = [ { from:'2026-11-19', p:'tt', to:'2026-11-22' },
+  { from:'2026-12-22', p:'ig', to:'2026-12-24' }, { from:'2026-12-22', p:'tt', to:'2026-12-24' },
+  { from:'2026-12-20', p:'li', to:'2026-12-24' }, { from:'2026-12-20', p:'fb', to:'2026-12-24' } ];
 function applyManual(sun, list){
   const sat = addDays(sun,6), dayOf = k => Math.round((parseIso(k) - sun)/864e5);
   const inWeek = k => { const d = parseIso(k); return d >= sun && d <= sat; };
@@ -3363,6 +3367,7 @@ function internalForYear(y){
   }
   for (const m of MANUAL_INTERNAL){ const s = parseIso(m.d); if (s.getFullYear() !== y) continue; const it = mkInt(m, s, m.end ? parseIso(m.end) : s); it.defSt = m.st; out.push(it); }
   for (const it of out) if (NO_PREP.some(x => x.n === it.n && x.d === iso(it.s))) it.prep = null;
+  for (let k = out.length-1; k >= 0; k--) if (INT_REMOVE.some(x => x.n === out[k].n && x.d === iso(out[k].s))) out.splice(k,1);
   for (let k = out.length-1; k >= 0; k--) if (inBlackout(out[k].s) && inBlackout(out[k].e)) out.splice(k,1);
   out.sort((a,b) => a.s - b.s);
   return (_intCache[y] = out);
