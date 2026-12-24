@@ -2790,7 +2790,7 @@ function eventItems(sun, evs){
 const BLACKOUTS = [['2026-11-24','2026-11-30']];
 function inBlackout(d){ const k = iso(d); return BLACKOUTS.some(([a,b]) => k >= a && k <= b); }
 // ימים בלי פרסומים ברשתות: תקופות חסומות + כל יום שני
-function noPost(d){ return inBlackout(d) || d.getDay() === 1; }
+function noPost(d){ return inBlackout(d) || d.getDay() === 1 || (typeof CANCEL_DATES !== 'undefined' && CANCEL_DATES.includes(iso(d))); }
 const MANUAL_ADD = [
   { mid:'2026-11-19-ig-tip', date:'2026-11-19', replaces:'2026-11-18', p:'ig', f:'פוסט', dom:'hr', ser:'פורסם בפועל', pub:true, g:'גיוס',
     t:'טיפ של רכזת גיוס', h:'טיפ של רכזת גיוס', v:'תבנית “טיפ של רכזת גיוס”', c:'פורסם בפועל ביום חמישי, 19 בנובמבר.' },
@@ -2860,7 +2860,8 @@ const INT_REMOVE = [ { n:'ניוזלטר / אירועי החודש', d:'2027-01-
 // תחומים שהתוכן שלהם מתפרסם רק בלינקדאין. באינסטגרם, בטיקטוק ובפייסבוק נכנס במקומם תוכן מותג ואנשים
 const LI_ONLY = ['qa'];
 // ימים שבוטל בהם כל התוכן שתוכנן (נשאר רק מה שסומן keep)
-const CANCEL_DATES = ['2026-12-13','2026-12-15','2026-12-16'];
+const CANCEL_DATES = ['2026-12-13','2026-12-15','2026-12-16',
+  '2026-12-20','2026-12-21','2026-12-22','2026-12-23','2026-12-24','2026-12-25','2026-12-26'];
 let _blockedP = new Set();
 const MANUAL_MOVE = [ { from:'2026-11-19', p:'tt', to:'2026-11-22' },
   { from:'2026-12-22', p:'ig', to:'2026-12-24' }, { from:'2026-12-22', p:'tt', to:'2026-12-24' },
